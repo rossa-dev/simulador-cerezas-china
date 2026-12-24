@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Retorno Productor — Cerezas Chilenas en China (T26/27)</title>
+  <style>
+    :root {
+      --background: #f4f6f8;
+      --content: #eef1f5;
+      --card: #ffffff;
+      --card-border: #e5e9f0;
+      --border: #d0d7e2;
+      --foreground: #141923;
+      --muted-foreground: #5a6577;
+      --primary: #9e1b32;
+      --primary-foreground: #ffffff;
+      --secondary: #fbecef;
+      --secondary-foreground: #841529;
+      --success: #0d7a4f;
+      --warning: #b4690e;
+      --error: #c62828;
+      --chart-1: #9e1b32;
+      --chart-2: #2f5d8a;
+      --chart-3: #d97706;
+      --chart-4: #6d4c9a;
+      --chart-5: #0f766e;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #0f1218;
+        --content: #1a202a;
+        --card: #151a23;
+        --card-border: #242c3a;
+        --border: #2f394a;
+        --foreground: #edf1f7;
+        --muted-foreground: #9aa6b8;
+        --primary: #e0526d;
+        --primary-foreground: #ffffff;
+        --secondary: #341922;
+        --secondary-foreground: #f8b4c2;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #e0526d;
+        --chart-2: #60a5fa;
+        --chart-3: #f59e0b;
+        --chart-4: #a78bfa;
+        --chart-5: #2dd4bf;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --background: #0f1218;
+      --content: #1a202a;
+      --card: #151a23;
+      --card-border: #242c3a;
+      --border: #2f394a;
+      --foreground: #edf1f7;
+      --muted-foreground: #9aa6b8;
+      --primary: #e0526d;
+      --primary-foreground: #ffffff;
+      --secondary: #341922;
+      --secondary-foreground: #f8b4c2;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #e0526d;
+      --chart-2: #60a5fa;
+      --chart-3: #f59e0b;
+      --chart-4: #a78bfa;
+      --chart-5: #2dd4bf;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px; line-height: 1.45;
+      background: var(--background); color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1260px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .subcard { background: var(--content); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; }
+    h1 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+    h2 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+    h3 { margin: 0; font-size: 0.85rem; font-weight: 600; }
+    p { margin: 0; }
+    .muted { color: var(--muted-foreground); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-medium { font-weight: 500; }
+    .header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .badge { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: var(--secondary); color: var(--secondary-foreground); border: 1px solid var(--border); }
+    .badge-neutral { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: var(--content); color: var(--muted-foreground); border: 1px solid var(--border); }
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg-group { display: inline-flex; border-radius: 8px; border: 1px solid var(--border); background: var(--content); padding: 2px; font-size: 12px; }
+    .seg-btn { border: 0; background: transparent; color: var(--muted-foreground); padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; }
+    .seg-btn.active { background: var(--primary); color: var(--primary-foreground); }
+    .seg-btn:hover:not(.active) { color: var(--foreground); }
+    .btn { border: 1px solid var(--border); background: var(--card); color: var(--foreground); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .btn:hover { border-color: var(--primary); background: var(--content); }
+    .btn-outline-pri { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .presets { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border); display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .preset-btn { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--content); color: var(--foreground); cursor: pointer; }
+    .preset-btn:hover { border-color: var(--primary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .kpi-grid .kpi-main { grid-column: span 2; }
+    @media (min-width: 1080px) {
+      .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .kpi-grid .kpi-main { grid-column: span 1; }
+    }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 900px) { .kpi-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-val { font-size: 1.3rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-main .kpi-val { font-size: 1.55rem; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; padding-bottom: 2px; }
+    .tab-btn { padding: 8px 15px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted-foreground); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .tab-btn:hover:not(.active) { background: var(--content); color: var(--foreground); }
+    .sim-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 1080px) { .sim-grid { grid-template-columns: 5fr 7fr; } }
+    .grid-2-lg { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .grid-2-lg { grid-template-columns: 1fr 1fr; } }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .stack-lg { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-ha { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: end; }
+    @media (min-width: 640px) { .grid-ha { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    input[type="number"] {
+      width: 100%; padding: 6px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--content); color: var(--foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; font-variant-numeric: tabular-nums;
+    }
+    input[type="number"].w-num { width: 84px; text-align: right; }
+    input[type="number"].w-sm { width: 68px; text-align: right; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .divider-top { padding-top: 10px; border-top: 1px solid var(--card-border); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+    .share-bar { display: flex; width: 100%; height: 22px; border-radius: 6px; overflow: hidden; background: var(--content); border: 1px solid var(--card-border); }
+    .legend-grid { display: grid; grid-template-columns: 1fr; gap: 6px 24px; }
+    @media (min-width: 640px) { .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .alert-err { font-size: 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); color: var(--error); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
+    table.compact { font-size: 12px; min-width: 420px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--card-border); text-align: left; }
+    th { color: var(--muted-foreground); font-weight: 500; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .r { text-align: right; }
+    .c { text-align: center; }
+    tr.row-sub td { background: color-mix(in srgb, var(--content) 65%, transparent); font-weight: 600; }
+    tr.row-bold td { font-weight: 600; }
+    tr.row-final td { background: var(--content); font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
+    tfoot td { background: var(--content); font-weight: 600; border-top: 2px solid var(--border); border-bottom: 0; }
+    .ref-grid-sea { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 640px) { .ref-grid-sea { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+    .ref-grid-air { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 640px) { .ref-grid-air { grid-template-columns: repeat(11, minmax(0, 1fr)); } }
+    .ref-chip { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--content); cursor: pointer; font-size: 12px; color: var(--foreground); transition: border-color 0.15s, background 0.15s; }
+    .ref-chip:hover { border-color: var(--primary); background: var(--secondary); }
+    .hidden { display: none !important; }
+    .svg-wrap { width: 100%; overflow-x: auto; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+    footer { font-size: 12px; color: var(--muted-foreground); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 0 4px 12px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--foreground); color: var(--background); padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .card { border-color: #ccc !important; break-inside: avoid; }
+      section.hidden { display: block !important; margin-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="title-row">
+            <h1>Simulador de Retorno Productor — Cerezas en China</h1>
+            <span id="badgeMode" class="badge">Marítimo · Caja 5 kg</span>
+            <span class="badge-neutral">Ref. Mercado S51 · T26/27</span>
+          </div>
+          <p class="text-sm muted" style="margin-top:4px;">
+            Modela la liquidación desde venta mayorista en China (CNY/caja) hasta retorno neto productor (USD/kg y CLP/kg), con precios referenciales de mercado T26/27 (21–22 dic 2026).
+          </p>
+        </div>
+        <div class="controls-row no-print">
+          <div class="seg-group">
+            <button type="button" id="btnFmt5" class="seg-btn active">5 kg</button>
+            <button type="button" id="btnFmt25" class="seg-btn">2,5 kg</button>
+          </div>
+          <div class="seg-group">
+            <button type="button" id="btnShipSea" class="seg-btn active">Marítimo</button>
+            <button type="button" id="btnShipAir" class="seg-btn">Aéreo</button>
+          </div>
+          <button type="button" id="btnCalibrateRef" class="btn btn-outline-pri">Calibrar ref. industria</button>
+          <button type="button" id="btnCopySummary" class="btn">Copiar resumen</button>
+          <button type="button" id="btnCopyLink" class="btn">Copiar enlace</button>
+          <button type="button" id="btnPrintPdf" class="btn">Imprimir / PDF</button>
+          <button type="button" id="btnTheme" class="btn">Tema</button>
+          <button type="button" id="btnReset" class="btn">Restablecer</button>
+        </div>
+      </div>
+
+      <div class="presets no-print">
+        <span class="text-xs muted font-medium">Escenarios S51–S52:</span>
+        <button type="button" data-preset="santina_2j_s52" class="preset-btn">Santina 2J S52 (¥180)</button>
+        <button type="button" data-preset="lapins_2j_s52" class="preset-btn">Lapins 2J S52 (¥225)</button>
+        <button type="button" data-preset="lapins_3j_s52" class="preset-btn">Lapins 3J S52 (¥320)</button>
+        <button type="button" data-preset="santina_2j_s51" class="preset-btn">Santina 2J S51 (¥230)</button>
+        <button type="button" data-preset="santina_2j_s50" class="preset-btn">Santina 2J S50 (¥320)</button>
+        <button type="button" data-preset="air_s51" class="preset-btn">Aéreo 2J S51 (¥280)</button>
+        <button type="button" data-preset="air_s49" class="preset-btn">Aéreo 2J S49 (¥463)</button>
+        <button type="button" data-preset="low_quality" class="preset-btn">Calidad baja / stock (¥115)</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card kpi-main">
+        <div class="text-xs muted">Retorno Prod. (Exp.)</div>
+        <div id="kpiReturnUsdKg" class="kpi-val">$0,00</div>
+        <div id="kpiReturnClpKg" class="text-xs muted tabular">$0 CLP/kg</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">Ref. Curva Ind.</div>
+        <div id="kpiRefReturn" class="kpi-val">$0,00</div>
+        <div id="kpiRefDiff" class="text-xs muted tabular">Dif: $0,00/kg</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">Retorno por Caja</div>
+        <div id="kpiReturnUsdBox" class="kpi-val">$0,00</div>
+        <div id="kpiReturnPct" class="text-xs muted tabular">0% del bruto</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">FOB Implícito</div>
+        <div id="kpiFobUsdKg" class="kpi-val">$0,00</div>
+        <div id="kpiCifUsdKg" class="text-xs muted tabular">CIF: $0,00/kg</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">Equilibrio Packing</div>
+        <div id="kpiBreakEvenCny" class="kpi-val">¥0</div>
+        <div id="kpiBreakEvenSub" class="text-xs muted tabular">Ref. ind.: ¥118</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">Margen Neto Campo</div>
+        <div id="kpiFieldMargin" class="kpi-val">$0,00</div>
+        <div id="kpiFieldMarginSub" class="text-xs muted tabular">Por kg entregado</div>
+      </div>
+    </section>
+
+    <nav class="tabs no-print">
+      <button type="button" data-tab="sim" class="tab-btn active">Simulador y Cascada</button>
+      <button type="button" data-tab="mix" class="tab-btn">Mix de Calibres (Santina / Lapins)</button>
+      <button type="button" data-tab="liq" class="tab-btn">Liquidación y Sensibilidad</button>
+      <button type="button" data-tab="mkt" class="tab-btn">Contexto Mercado S51</button>
+    </nav>
+
+    <section id="tab-sim" class="sim-grid">
+      <div class="stack">
+        <div class="card stack">
+          <div class="row-between">
+            <h2>1. Venta en China y Tipo de Cambio</h2>
+            <span id="salePriceUsdHint" class="text-xs muted tabular"></span>
+          </div>
+          <div>
+            <div class="row-between text-xs" style="margin-bottom:4px;">
+              <label for="priceCnyBox" class="muted">Precio venta bruto China (CNY / caja)</label>
+              <span style="display:flex;align-items:center;gap:4px;"><span class="muted">¥</span><input type="number" id="priceCnyBoxNum" step="1" min="20" max="1500" class="w-num" /></span>
+            </div>
+            <input type="range" id="priceCnyBox" min="50" max="850" step="1" />
+            <div class="row-between text-xs muted tabular">
+              <span>¥50</span>
+              <span id="pricePerKgCnyHint" style="color:var(--foreground);font-weight:500;"></span>
+              <span>¥850</span>
+            </div>
+          </div>
+          <div>
+            <div class="row-between text-xs" style="margin-bottom:4px;">
+              <label for="shrinkPct" class="muted">Merma / descuento condición (%)</label>
+              <input type="number" id="shrinkPctNum" step="0.5" min="0" max="50" class="w-num" />
+            </div>
+            <input type="range" id="shrinkPct" min="0" max="35" step="0.5" />
+          </div>
+          <div class="grid-2 divider-top">
+            <label class="field"><span class="muted">Tipo cambio USD/CNY</span><input type="number" id="fxUsdCny" step="0.01" min="4" max="12" /></label>
+            <label class="field"><span class="muted">Tipo cambio USD/CLP</span><input type="number" id="fxUsdClp" step="1" min="500" max="2000" /></label>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="row-between">
+            <h2>2. Deducciones en China (Destino)</h2>
+            <span class="text-xs font-medium" style="color:var(--success);">Arancel 0% (TLC)</span>
+          </div>
+          <div class="grid-3">
+            <label class="field"><span class="muted">IVA China (%)</span><input type="number" id="vatPct" step="0.5" min="0" max="20" /></label>
+            <label class="field"><span class="muted">Comis. mayor. (%)</span><input type="number" id="marketCommPct" step="0.5" min="0" max="20" /></label>
+            <label class="field"><span class="muted">Gastos dest. (¥/caja)</span><input type="number" id="chinaHandlingCnyBox" step="1" min="0" max="120" /></label>
+          </div>
+          <p class="text-xs muted">IVA incluido en venta mayorista (Venta − Venta/(1+IVA)). Gastos destino: internación, aduana, THC, frío y flete local.</p>
+        </div>
+
+        <div class="card stack">
+          <h2>3. Flete, Exportadora y Packing (USD/kg)</h2>
+          <div>
+            <div class="row-between text-xs" style="margin-bottom:4px;">
+              <label for="intlFreightUsdKg" id="lblFreight" class="muted">Flete marítimo + seguro (USD/kg)</label>
+              <input type="number" id="intlFreightUsdKgNum" step="0.02" min="0.2" max="12" class="w-num" />
+            </div>
+            <input type="range" id="intlFreightUsdKg" min="0.3" max="8.0" step="0.05" />
+          </div>
+          <div class="grid-3">
+            <label class="field"><span class="muted">Gastos Chile (USD/kg)</span><input type="number" id="originExpUsdKg" step="0.01" min="0" max="2" /></label>
+            <label class="field"><span class="muted">Comis. export. (% FOB)</span><input type="number" id="exporterCommPct" step="0.5" min="0" max="20" /></label>
+            <label class="field"><span class="muted">Proceso packing</span><input type="number" id="packingUsdKg" step="0.01" min="0" max="3" /></label>
+            <label class="field"><span class="muted">Materiales/caja MAP</span><input type="number" id="materialsUsdKg" step="0.01" min="0" max="3" /></label>
+            <label class="field" style="grid-column: span 2;"><span class="muted">Otros (flete huerto-planta, QC, royalty)</span><input type="number" id="otherChileUsdKg" step="0.01" min="0" max="2" /></label>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div class="row-between">
+            <h2>4. Rentabilidad del Huerto (Opcional)</h2>
+            <span id="fieldPerHaBadge" class="text-xs muted tabular"></span>
+          </div>
+          <div class="grid-3">
+            <label class="field"><span class="muted">% Exportable</span><input type="number" id="exportablePct" step="1" min="30" max="100" /></label>
+            <label class="field"><span class="muted">Descarte (CLP/kg)</span><input type="number" id="domesticPriceClpKg" step="50" min="0" max="3000" /></label>
+            <label class="field"><span class="muted">Costo campo ($/kg)</span><input type="number" id="farmCostUsdKg" step="0.05" min="0" max="6" /></label>
+          </div>
+          <p class="text-xs muted">Costo de producción + cosecha por kg entregado a packing.</p>
+        </div>
+      </div>
+
+      <div class="stack-lg">
+        <div class="card stack">
+          <div class="row-between">
+            <div>
+              <h2>Cascada de Valor (USD / kg exportado)</h2>
+              <p class="text-xs muted">Cómo se distribuye cada dólar desde China hasta el retorno al productor</p>
+            </div>
+            <div style="display:flex;gap:12px;font-size:12px;flex-wrap:wrap;">
+              <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--chart-1);"></span>Ingreso / Subtotal</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--error);"></span>Deducción</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--success);"></span>Retorno (+)</span>
+            </div>
+          </div>
+          <div id="waterfallChart" class="svg-wrap"></div>
+        </div>
+
+        <div class="card stack">
+          <div class="row-between">
+            <h2>Distribución del Ingreso Efectivo en China</h2>
+            <span id="effectiveSaleLabel" class="text-xs muted tabular"></span>
+          </div>
+          <div id="shareBarContainer" class="stack"></div>
+        </div>
+
+        <div class="card stack">
+          <div class="row-between">
+            <h2>Lectura de Mercado — Semana 52 (T26/27)</h2>
+            <span class="text-xs muted">Corte 20-12-26 · Precios 21–22/12</span>
+          </div>
+          <div id="marketInsightText" class="text-sm muted"></div>
+        </div>
+
+        <div class="card stack">
+          <h2>Indicadores de Producción (Estimación por Hectárea)</h2>
+          <div class="grid-ha">
+            <label class="field"><span class="muted">Rendimiento huerto (ton/ha)</span><input type="number" id="yieldTonHa" step="0.5" min="1" max="30" /></label>
+            <div class="subcard">
+              <div class="text-xs muted">Ingreso bruto retorno / ha</div>
+              <div id="haGrossReturn" class="font-bold tabular" style="font-size:1rem;margin-top:2px;">$0 USD/ha</div>
+              <div id="haGrossBoxes" class="text-xs muted tabular">0 cajas/ha</div>
+            </div>
+            <div class="subcard">
+              <div class="text-xs muted">Margen neto huerto / ha</div>
+              <div id="haNetProfit" class="font-bold tabular" style="font-size:1rem;margin-top:2px;">$0 USD/ha</div>
+              <div id="haNetProfitClp" class="text-xs muted tabular">$0 MM CLP/ha</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-mix" class="hidden">
+      <div class="card stack-lg">
+        <div class="row-between">
+          <div>
+            <h2>Simulador por Mix de Calibres — Referencias de Mercado</h2>
+            <p class="text-xs muted">Carga los precios reales de Santina o Lapins (21–22 dic, caja eq. 5 kg) o las referencias media-alta de Shanghái/Guangzhou (20 dic).</p>
+          </div>
+          <div class="controls-row no-print">
+            <span id="mixShareTotalBadge" class="badge-neutral tabular">Total: 100%</span>
+            <button type="button" id="btnApplyMix" class="btn btn-primary">Aplicar promedio al Simulador</button>
+          </div>
+        </div>
+        <div class="controls-row no-print">
+          <span class="text-xs muted font-medium">Cargar precios:</span>
+          <button type="button" data-mix-preset="santina_s52" class="preset-btn mix-preset-btn">Santina S52 (21–22/12)</button>
+          <button type="button" data-mix-preset="lapins_s52" class="preset-btn mix-preset-btn">Lapins S52 (21–22/12)</button>
+          <button type="button" data-mix-preset="shanghai_ref" class="preset-btn mix-preset-btn">Santina Shanghái (20/12)</button>
+          <button type="button" data-mix-preset="guangzhou_ref" class="preset-btn mix-preset-btn">Santina Guangzhou (20/12)</button>
+          <span id="mixPresetLabel" class="text-xs font-medium" style="color:var(--primary);margin-left:auto;"></span>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:720px;">
+            <thead>
+              <tr>
+                <th>Calibre (diám.)</th>
+                <th class="r">% del lote</th>
+                <th class="r">Precio China (¥/caja)</th>
+                <th class="c">vs T25/26</th>
+                <th class="r">FOB (USD/kg)</th>
+                <th class="r">Retorno (USD/kg)</th>
+                <th class="r">Retorno (CLP/kg)</th>
+              </tr>
+            </thead>
+            <tbody id="mixTableBody"></tbody>
+            <tfoot>
+              <tr>
+                <td>Promedio Ponderado</td>
+                <td id="mixFootShare" class="r mono">100%</td>
+                <td id="mixFootCny" class="r mono">¥0</td>
+                <td class="c muted text-xs">—</td>
+                <td id="mixFootFob" class="r mono">$0,00</td>
+                <td id="mixFootRetUsd" class="r mono">$0,00</td>
+                <td id="mixFootRetClp" class="r mono">$0</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="divider-top">
+          <h3 style="margin-bottom:8px;">Comparación de Retorno Productor por Calibre (USD/kg)</h3>
+          <div id="mixBarChart" class="svg-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-liq" class="hidden stack-lg">
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>Proforma de Liquidación de Exportación</h2>
+            <p class="text-xs muted" id="liqSubtitle"></p>
+          </div>
+          <button type="button" id="btnExportCsv" class="btn no-print">Descargar CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th class="r">CNY / caja</th>
+                <th class="r">USD / caja</th>
+                <th class="r">USD / kg</th>
+                <th class="r">CLP / kg</th>
+                <th class="r">% Venta</th>
+              </tr>
+            </thead>
+            <tbody id="liqTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>Matriz de Sensibilidad — Retorno Productor (USD/kg)</h2>
+            <p class="text-xs muted">Filas: Precio venta bruto China (CNY/caja). Columnas: variable seleccionada.</p>
+          </div>
+          <div class="seg-group no-print">
+            <button type="button" id="btnSensFreight" class="seg-btn active">vs Flete</button>
+            <button type="button" id="btnSensFx" class="seg-btn">vs USD/CNY</button>
+            <button type="button" id="btnSensShrink" class="seg-btn">vs Merma %</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="sensTable"></table></div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;" class="muted">
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="legend-dot" style="background:color-mix(in srgb,var(--error) 25%,transparent);border:1px solid var(--error);"></span>Retorno negativo (&lt; $0)</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="legend-dot" style="background:color-mix(in srgb,var(--warning) 22%,transparent);border:1px solid var(--warning);"></span>Bajo costo campo</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><span class="legend-dot" style="background:color-mix(in srgb,var(--success) 22%,transparent);border:1px solid var(--success);"></span>Retorno positivo atractivo</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-mkt" class="hidden stack-lg">
+      <div class="kpi-grid-4">
+        <div class="card"><div class="text-xs muted">Exportado Chile (S51)</div><div class="kpi-val">72,2 M cajas</div><div class="text-xs tabular" style="color:var(--error);">−11% vs 80,8 M (T25/26)</div></div>
+        <div class="card"><div class="text-xs muted">Destino China / Transporte</div><div class="kpi-val">85,5% China</div><div class="text-xs muted tabular">92,3% marítimo · 5,4% aéreo</div></div>
+        <div class="card"><div class="text-xs muted">Peak Arribos (S53)</div><div class="kpi-val">5.246 FCL</div><div class="text-xs tabular" style="color:var(--warning);">28/12–3/1 · 68% Lapins</div></div>
+        <div class="card"><div class="text-xs muted">Año Nuevo Chino</div><div class="kpi-val">6 feb 2027</div><div class="text-xs muted">91% de naves entre 14/12–7/1</div></div>
+      </div>
+
+      <div class="card stack">
+        <div class="row-between">
+          <div>
+            <h2>Arribos Semanales (FCL) vs Precio Santina 2J Marítima (¥/5 kg)</h2>
+            <p class="text-xs muted">Fuente referencial: listado de naves de la industria y reportes públicos de mercado (21–22 dic 2026)</p>
+          </div>
+          <div style="display:flex;gap:12px;font-size:12px;flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span class="legend-dot" style="background:var(--chart-2);"></span>FCL arribados / ETA</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:12px;height:2px;background:var(--chart-1);display:inline-block;"></span>2J T26/27 (RMB)</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:12px;border-top:2px dashed var(--muted-foreground);display:inline-block;"></span>2J T25/26 (RMB)</span>
+          </div>
+        </div>
+        <div id="mktCombinedChart" class="svg-wrap"></div>
+      </div>
+
+      <div class="card stack">
+        <div>
+          <h2>Tabla Referencial: Conversión RMB → Retorno Estimado (USD/kg)</h2>
+          <p class="text-xs muted">Haz clic en cualquier celda para cargar ese precio y vía directamente en el simulador.</p>
+        </div>
+        <div>
+          <div class="text-xs font-semibold muted" style="margin-bottom:6px;">Marítimo · caja 5 kg (Equilibrio ref. ≈ ¥118/caja)</div>
+          <div id="refSeaGrid" class="ref-grid-sea"></div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold muted" style="margin-bottom:6px;">Aéreo · caja 5 kg (Equilibrio ref. ≈ ¥348/caja)</div>
+          <div id="refAirGrid" class="ref-grid-air"></div>
+        </div>
+      </div>
+
+      <div class="grid-2-lg">
+        <div class="card stack">
+          <h2>Lapins vs Santina — Marítimo (21–22 dic, ¥/5 kg)</h2>
+          <div class="table-wrap">
+            <table class="compact">
+              <thead><tr><th>Calibre</th><th class="r">Lapins 26/27</th><th class="r">Santina 26/27</th><th class="r">Prima Lapins</th><th class="r">vs 25/26</th></tr></thead>
+              <tbody class="tabular">
+                <tr><td class="font-medium">J</td><td class="r mono">¥170</td><td class="r mono">¥140</td><td class="r font-medium" style="color:var(--success);">+¥30 (+21%)</td><td class="r" style="color:var(--error);">−11%</td></tr>
+                <tr><td class="font-medium">2J</td><td class="r mono">¥225</td><td class="r mono">¥180</td><td class="r font-medium" style="color:var(--success);">+¥45 (+25%)</td><td class="r" style="color:var(--error);">−12%</td></tr>
+                <tr><td class="font-medium">3J</td><td class="r mono">¥320</td><td class="r mono">¥270</td><td class="r font-medium" style="color:var(--success);">+¥50 (+19%)</td><td class="r" style="color:var(--success);">+2%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs muted">Fruta calidad media-baja o con stock: <strong>¥80–¥150/caja</strong> sin importar calibre. Santina 21–22/12 incl. condición: J −39%, 2J −33%, 3J −21% vs T25/26.</p>
+        </div>
+
+        <div class="card stack">
+          <h2>Naves por Arribar a China (21 dic – 7 ene)</h2>
+          <div class="table-wrap">
+            <table class="compact">
+              <thead><tr><th>Semana</th><th class="r">Naves / FCL</th><th class="r">Lapins</th><th class="r">Santina</th><th class="r">Regina/Kordia</th></tr></thead>
+              <tbody class="tabular">
+                <tr><td class="font-medium">S52 (21–27/12)</td><td class="r mono">4 · 1.949</td><td class="r">39%</td><td class="r">55%</td><td class="r">&lt;2%</td></tr>
+                <tr class="row-sub"><td>S53 (28/12–3/1) Peak</td><td class="r mono">7 · 5.246</td><td class="r">68%</td><td class="r">22%</td><td class="r">2%</td></tr>
+                <tr><td class="font-medium">S1 (4–10/1)</td><td class="r mono">4 · 3.298</td><td class="r">78%</td><td class="r">3%</td><td class="r">12%</td></tr>
+                <tr class="row-final"><td>Total por arribar</td><td class="r mono">15 · 10.493</td><td class="r">65%</td><td class="r">24%</td><td class="r">5%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs muted">Al 20/12 ya habían arribado 13 naves (5.519 FCL, 34%). Nansha y Shanghái reciben 2 de cada 3 contenedores restantes.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Valores referenciales de la industria frutícola chilena · T26/27 (corte 20-12-26) · TLC Chile–China arancel 0%.</span>
+      <span>Tipos de cambio ref. dic 2026: USD/CNY 6,70 · USD/CLP 1.013.</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_STATE = {
+      boxWeight: 5.0, shippingMode: 'sea', priceCnyBox: 180, shrinkPct: 3.0,
+      fxUsdCny: 6.70, fxUsdClp: 1013, vatPct: 9.0, marketCommPct: 8.0, chinaHandlingCnyBox: 20,
+      intlFreightUsdKg: 1.04, originExpUsdKg: 0.25, exporterCommPct: 8.0,
+      packingUsdKg: 0.46, materialsUsdKg: 0.31, otherChileUsdKg: 0.12,
+      exportablePct: 85, domesticPriceClpKg: 250, farmCostUsdKg: 1.20, yieldTonHa: 10.0,
+      activeTab: 'sim', sensMode: 'freight', mixPresetName: 'Santina S52 (21–22 dic)',
+      calibers: [
+        { code: 'L / XL', diam: '24–28 mm (est.)', share: 10, priceCny: 115, vsPrev: 'est.' },
+        { code: 'J', diam: '26–28 mm · S52', share: 20, priceCny: 140, vsPrev: '−39%' },
+        { code: '2J', diam: '28–30 mm · S52', share: 35, priceCny: 180, vsPrev: '−33%' },
+        { code: '3J', diam: '30–32 mm · S52', share: 25, priceCny: 268, vsPrev: '−21%' },
+        { code: '4J+', diam: '32+ mm (est.)', share: 10, priceCny: 330, vsPrev: 'est.' }
+      ]
+    };
+
+    const REF_CURVE_SEA = [
+      { rmb: 100, ret: -0.40 }, { rmb: 150, ret: 0.71 }, { rmb: 200, ret: 1.83 }, { rmb: 250, ret: 2.94 }, { rmb: 300, ret: 4.05 },
+      { rmb: 350, ret: 5.16 }, { rmb: 400, ret: 6.27 }, { rmb: 450, ret: 7.39 }, { rmb: 500, ret: 8.50 }, { rmb: 550, ret: 9.61 }
+    ];
+    const REF_CURVE_AIR = [
+      { rmb: 350, ret: 0.06 }, { rmb: 400, ret: 1.22 }, { rmb: 450, ret: 2.39 }, { rmb: 500, ret: 3.55 }, { rmb: 550, ret: 4.72 },
+      { rmb: 600, ret: 5.88 }, { rmb: 650, ret: 7.05 }, { rmb: 700, ret: 8.22 }, { rmb: 750, ret: 9.38 }, { rmb: 800, ret: 10.55 }, { rmb: 850, ret: 11.71 }
+    ];
+    function industryRefReturn(priceCnyBox, boxWeight, mode) {
+      const rmbEq5 = priceCnyBox * (5 / Math.max(0.5, boxWeight));
+      return mode === 'air' ? 0.023311 * rmbEq5 - 8.1020 : 0.022245 * rmbEq5 - 2.6236;
+    }
+
+    const PRESETS = {
+      santina_2j_s52: { shippingMode: 'sea', boxWeight: 5.0, priceCnyBox: 180, shrinkPct: 3.0, intlFreightUsdKg: 1.04, chinaHandlingCnyBox: 20 },
+      lapins_2j_s52:  { shippingMode: 'sea', boxWeight: 5.0, priceCnyBox: 225, shrinkPct: 3.0, intlFreightUsdKg: 1.04, chinaHandlingCnyBox: 20 },
+      lapins_3j_s52:  { shippingMode: 'sea', boxWeight: 5.0, priceCnyBox: 320, shrinkPct: 2.0, intlFreightUsdKg: 1.04, chinaHandlingCnyBox: 20 },
+      santina_2j_s51: { shippingMode: 'sea', boxWeight: 5.0, priceCnyBox: 230, shrinkPct: 3.0, intlFreightUsdKg: 1.04, chinaHandlingCnyBox: 20 },
+      santina_2j_s50: { shippingMode: 'sea', boxWeight: 5.0, priceCnyBox: 320, shrinkPct: 3.0, intlFreightUsdKg: 1.04, chinaHandlingCnyBox: 20 },
+      air_s51:        { shippingMode: 'air', boxWeight: 5.0, priceCnyBox: 280, shrinkPct: 0.0, intlFreightUsdKg: 6.70, chinaHandlingCnyBox: 22 },
+      air_s49:        { shippingMode: 'air', boxWeight: 5.0, priceCnyBox: 463, shrinkPct: 0.0, intlFreightUsdKg: 6.70, chinaHandlingCnyBox: 22 },
+      low_quality:    { shippingMode: 'sea', boxWeight: 5.0, priceCnyBox: 115, shrinkPct: 8.0, intlFreightUsdKg: 1.04, chinaHandlingCnyBox: 20 }
+    };
+
+    const MIX_PRESETS = {
+      santina_s52: { name: 'Santina S52 (21–22 dic)', calibers: [
+        { code: 'L / XL', diam: '24–28 mm (est.)', share: 10, priceCny: 115, vsPrev: 'est.' },
+        { code: 'J', diam: '26–28 mm · S52', share: 20, priceCny: 140, vsPrev: '−39%' },
+        { code: '2J', diam: '28–30 mm · S52', share: 35, priceCny: 180, vsPrev: '−33%' },
+        { code: '3J', diam: '30–32 mm · S52', share: 25, priceCny: 268, vsPrev: '−21%' },
+        { code: '4J+', diam: '32+ mm (est.)', share: 10, priceCny: 330, vsPrev: 'est.' }
+      ]},
+      lapins_s52: { name: 'Lapins S52 (21–22 dic)', calibers: [
+        { code: 'L / XL', diam: '24–28 mm (est.)', share: 10, priceCny: 135, vsPrev: 'est.' },
+        { code: 'J', diam: '26–28 mm · S52', share: 20, priceCny: 170, vsPrev: '−11%' },
+        { code: '2J', diam: '28–30 mm · S52', share: 35, priceCny: 225, vsPrev: '−12%' },
+        { code: '3J', diam: '30–32 mm · S52', share: 25, priceCny: 320, vsPrev: '+2%' },
+        { code: '4J+', diam: '32+ mm (est.)', share: 10, priceCny: 390, vsPrev: 'est.' }
+      ]},
+      shanghai_ref: { name: 'Santina Shanghái (20/12, media-alta)', calibers: [
+        { code: 'L / XL', diam: '24–28 mm (est.)', share: 10, priceCny: 120, vsPrev: 'ref.' },
+        { code: 'J / JD', diam: '140–160 ¥ · S52', share: 20, priceCny: 150, vsPrev: 'ref.' },
+        { code: '2J / 2JD', diam: '200–230 ¥ · S52', share: 35, priceCny: 215, vsPrev: 'ref.' },
+        { code: '3J / 3JD', diam: '300–330 ¥ · S52', share: 25, priceCny: 315, vsPrev: 'ref.' },
+        { code: '4J+', diam: '32+ mm (est.)', share: 10, priceCny: 380, vsPrev: 'ref.' }
+      ]},
+      guangzhou_ref: { name: 'Santina Guangzhou (20/12, media-alta)', calibers: [
+        { code: 'L / XL', diam: '24–28 mm (est.)', share: 10, priceCny: 110, vsPrev: 'ref.' },
+        { code: 'J / JD', diam: '130–150 ¥ · S52', share: 20, priceCny: 140, vsPrev: 'ref.' },
+        { code: '2J / 2JD', diam: '180–200 ¥ · S52', share: 35, priceCny: 190, vsPrev: 'ref.' },
+        { code: '3J / 3JD', diam: '260–300 ¥ · S52', share: 25, priceCny: 280, vsPrev: 'ref.' },
+        { code: '4J+', diam: '32+ mm (est.)', share: 10, priceCny: 340, vsPrev: 'ref.' }
+      ]}
+    };
+
+    function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+    let state = deepClone(DEFAULT_STATE);
+    (function loadFromHash() {
+      try {
+        if (location.hash && location.hash.startsWith('#s=')) {
+          const decoded = JSON.parse(decodeURIComponent(atob(location.hash.slice(3))));
+          if (decoded && typeof decoded === 'object') state = { ...deepClone(DEFAULT_STATE), ...decoded };
+        }
+      } catch (e) {}
+    })();
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+    async function copyText(text, msg) {
+      try { await navigator.clipboard.writeText(text); } catch {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      showToast(msg);
+    }
+
+    function fmtUsd(v, d = 2) { return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function fmtClp(v, d = 0) { return (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function fmtCny(v, d = 0) { return (v < 0 ? '-' : '') + '¥' + Math.abs(v).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function fmtPct(v, d = 1) { return v.toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%'; }
+
+    function compute(overrides = {}) {
+      const p = { ...state, ...overrides };
+      const W = Math.max(0.5, Number(p.boxWeight) || 5);
+      const fxCny = Math.max(0.1, Number(p.fxUsdCny) || 6.7);
+      const fxClp = Math.max(1, Number(p.fxUsdClp) || 1013);
+      const priceCnyBox = Math.max(0, Number(p.priceCnyBox) || 0);
+      const shrinkRatio = Math.min(0.95, Math.max(0, (Number(p.shrinkPct) || 0) / 100));
+      const vatRatio = Math.max(0, (Number(p.vatPct) || 0) / 100);
+      const mktCommRatio = Math.max(0, (Number(p.marketCommPct) || 0) / 100);
+      const chinaHandlingCnyBox = Math.max(0, Number(p.chinaHandlingCnyBox) || 0);
+      const intlFreightUsdKg = Math.max(0, Number(p.intlFreightUsdKg) || 0);
+      const originExpUsdKg = Math.max(0, Number(p.originExpUsdKg) || 0);
+      const expCommRatio = Math.min(0.95, Math.max(0, (Number(p.exporterCommPct) || 0) / 100));
+      const packingUsdKg = Math.max(0, Number(p.packingUsdKg) || 0);
+      const materialsUsdKg = Math.max(0, Number(p.materialsUsdKg) || 0);
+      const otherChileUsdKg = Math.max(0, Number(p.otherChileUsdKg) || 0);
+      const exportableRatio = Math.min(1, Math.max(0.05, (Number(p.exportablePct) || 85) / 100));
+      const domesticUsdKg = Math.max(0, Number(p.domesticPriceClpKg) || 0) / fxClp;
+      const farmCostUsdKg = Math.max(0, Number(p.farmCostUsdKg) || 0);
+
+      const shrinkCnyBox = priceCnyBox * shrinkRatio;
+      const effectiveSaleCnyBox = priceCnyBox - shrinkCnyBox;
+      const vatCnyBox = effectiveSaleCnyBox - effectiveSaleCnyBox / (1 + vatRatio);
+      const marketCommCnyBox = effectiveSaleCnyBox * mktCommRatio;
+      const netChinaCnyBox = effectiveSaleCnyBox - vatCnyBox - marketCommCnyBox - chinaHandlingCnyBox;
+      const cifUsdBox = netChinaCnyBox / fxCny;
+      const cifUsdKg = cifUsdBox / W;
+      const fobUsdKg = cifUsdKg - intlFreightUsdKg - originExpUsdKg;
+      const exporterCommUsdKg = Math.max(0, fobUsdKg) * expCommRatio;
+      const fobNetUsdKg = fobUsdKg - exporterCommUsdKg;
+      const totalPackingUsdKg = packingUsdKg + materialsUsdKg + otherChileUsdKg;
+      const growerReturnUsdKg = fobNetUsdKg - totalPackingUsdKg;
+      const growerReturnUsdBox = growerReturnUsdKg * W;
+      const growerReturnClpKg = growerReturnUsdKg * fxClp;
+      const returnPerDeliveredUsdKg = growerReturnUsdKg * exportableRatio + domesticUsdKg * (1 - exportableRatio);
+      const fieldMarginUsdKg = returnPerDeliveredUsdKg - farmCostUsdKg;
+
+      const denom = (1 - shrinkRatio) * (1 / (1 + vatRatio) - mktCommRatio);
+      let breakEvenPackingCny = null, breakEvenFieldCny = null;
+      if (denom > 0.01) {
+        const reqFob = totalPackingUsdKg / (1 - expCommRatio);
+        breakEvenPackingCny = ((reqFob + intlFreightUsdKg + originExpUsdKg) * W * fxCny + chinaHandlingCnyBox) / denom;
+        const reqGrowerRetField = (farmCostUsdKg - domesticUsdKg * (1 - exportableRatio)) / exportableRatio;
+        const reqFobNetField = reqGrowerRetField + totalPackingUsdKg;
+        const reqFobField = reqFobNetField >= 0 ? reqFobNetField / (1 - expCommRatio) : reqFobNetField;
+        breakEvenFieldCny = Math.max(0, ((reqFobField + intlFreightUsdKg + originExpUsdKg) * W * fxCny + chinaHandlingCnyBox) / denom);
+      }
+      const grossUsdKg = (priceCnyBox / fxCny) / W;
+      const effectiveUsdKg = (effectiveSaleCnyBox / fxCny) / W;
+      const refReturn = industryRefReturn(priceCnyBox, W, p.shippingMode);
+      return { W, fxCny, fxClp, priceCnyBox, shrinkCnyBox, effectiveSaleCnyBox, vatCnyBox, marketCommCnyBox, chinaHandlingCnyBox, netChinaCnyBox, grossUsdKg, effectiveUsdKg, cifUsdBox, cifUsdKg, intlFreightUsdKg, originExpUsdKg, fobUsdKg, exporterCommUsdKg, fobNetUsdKg, packingUsdKg, materialsUsdKg, otherChileUsdKg, totalPackingUsdKg, growerReturnUsdKg, growerReturnUsdBox, growerReturnClpKg, returnPerDeliveredUsdKg, fieldMarginUsdKg, breakEvenPackingCny, breakEvenFieldCny, exportableRatio, domesticUsdKg, farmCostUsdKg, refReturn, returnPctOfGross: grossUsdKg > 0 ? (growerReturnUsdKg / grossUsdKg) * 100 : 0 };
+    }
+
+    function syncInputsFromState() {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val; };
+      ['priceCnyBox', 'shrinkPct', 'fxUsdCny', 'fxUsdClp', 'vatPct', 'marketCommPct', 'chinaHandlingCnyBox', 'intlFreightUsdKg', 'originExpUsdKg', 'exporterCommPct', 'packingUsdKg', 'materialsUsdKg', 'otherChileUsdKg', 'exportablePct', 'domesticPriceClpKg', 'farmCostUsdKg', 'yieldTonHa'].forEach(k => setVal(k, state[k]));
+      setVal('priceCnyBoxNum', state.priceCnyBox); setVal('shrinkPctNum', state.shrinkPct); setVal('intlFreightUsdKgNum', state.intlFreightUsdKg);
+      document.getElementById('btnFmt5').classList.toggle('active', state.boxWeight === 5);
+      document.getElementById('btnFmt25').classList.toggle('active', state.boxWeight === 2.5);
+      document.getElementById('btnShipSea').classList.toggle('active', state.shippingMode === 'sea');
+      document.getElementById('btnShipAir').classList.toggle('active', state.shippingMode === 'air');
+      document.getElementById('btnSensFreight').classList.toggle('active', state.sensMode === 'freight');
+      document.getElementById('btnSensFx').classList.toggle('active', state.sensMode === 'fx');
+      document.getElementById('btnSensShrink').classList.toggle('active', state.sensMode === 'shrink');
+      document.getElementById('badgeMode').textContent = `${state.shippingMode === 'sea' ? 'Marítimo' : 'Aéreo'} · Caja ${state.boxWeight.toLocaleString('es-CL')} kg`;
+      document.getElementById('lblFreight').textContent = state.shippingMode === 'sea' ? 'Flete marítimo + seguro (USD/kg)' : 'Flete aéreo + manejo (USD/kg)';
+    }
+
+    function renderAll() {
+      syncInputsFromState();
+      const r = compute();
+      document.getElementById('pricePerKgCnyHint').textContent = `${fmtCny(r.priceCnyBox / r.W, 1)}/kg bruto`;
+      document.getElementById('salePriceUsdHint').textContent = `≈ ${fmtUsd(r.grossUsdKg)}/kg bruto`;
+      const retEl = document.getElementById('kpiReturnUsdKg');
+      retEl.textContent = fmtUsd(r.growerReturnUsdKg); retEl.style.color = r.growerReturnUsdKg >= 0 ? 'var(--success)' : 'var(--error)';
+      document.getElementById('kpiReturnClpKg').textContent = `${fmtClp(r.growerReturnClpKg)} CLP/kg`;
+      const refEl = document.getElementById('kpiRefReturn');
+      refEl.textContent = fmtUsd(r.refReturn); refEl.style.color = r.refReturn >= 0 ? 'var(--foreground)' : 'var(--error)';
+      const diff = r.growerReturnUsdKg - r.refReturn;
+      document.getElementById('kpiRefDiff').textContent = `Dif: ${diff >= 0 ? '+' : ''}${fmtUsd(diff)}/kg`;
+      const retBoxEl = document.getElementById('kpiReturnUsdBox');
+      retBoxEl.textContent = fmtUsd(r.growerReturnUsdBox); retBoxEl.style.color = r.growerReturnUsdBox >= 0 ? 'var(--foreground)' : 'var(--error)';
+      document.getElementById('kpiReturnPct').textContent = `${fmtPct(r.returnPctOfGross)} del bruto`;
+      const fobEl = document.getElementById('kpiFobUsdKg');
+      fobEl.textContent = fmtUsd(r.fobUsdKg); fobEl.style.color = r.fobUsdKg >= 0 ? 'var(--foreground)' : 'var(--error)';
+      document.getElementById('kpiCifUsdKg').textContent = `CIF: ${fmtUsd(r.cifUsdKg)}/kg`;
+      document.getElementById('kpiBreakEvenCny').textContent = r.breakEvenPackingCny !== null ? fmtCny(r.breakEvenPackingCny, 0) : 'N/A';
+      document.getElementById('kpiBreakEvenSub').textContent = r.breakEvenFieldCny !== null ? `Con campo: ${fmtCny(r.breakEvenFieldCny, 0)}` : `Ref. ind.: ${state.shippingMode === 'sea' ? '¥118' : '¥348'}`;
+      const fmEl = document.getElementById('kpiFieldMargin');
+      fmEl.textContent = fmtUsd(r.fieldMarginUsdKg); fmEl.style.color = r.fieldMarginUsdKg >= 0 ? 'var(--success)' : 'var(--error)';
+      document.getElementById('kpiFieldMarginSub').textContent = `${fmtClp(r.fieldMarginUsdKg * r.fxClp)} CLP/kg entr.`;
+
+      const rmbEq5 = r.priceCnyBox * (5 / r.W);
+      let insight = '';
+      if (state.shippingMode === 'air') insight = `Con envío <strong>aéreo</strong>, el equilibrio estimado de referencia se ubica cerca de <strong>¥348/caja 5 kg</strong>. En S51 la mediana aérea cayó a <strong>¥280</strong> (bajo costo, casi igual que marítima buena).`;
+      else if (rmbEq5 <= 150) insight = `<strong>Zona crítica de condición / stock (¥80–¥150):</strong> Cubre apenas costos de exportación y deja margen negativo frente al costo campo (${fmtUsd(r.farmCostUsdKg)}/kg entr.). Santina J 21–22/12 cerró en <strong>¥140</strong> (−39% vs T25/26).`;
+      else if (rmbEq5 <= 210) insight = `<strong>Nivel Santina 2J actual (¥180 en S52):</strong> La presión de los 4.128 FCL de S51 y el peak de <strong>5.246 FCL en S53</strong> presiona la Santina media. Lapins paga <strong>+¥30 a +¥50/caja</strong> sobre Santina.`;
+      else if (rmbEq5 <= 285) insight = `<strong>Rango Lapins 2J / Santina 3J (¥225–¥270):</strong> Refleja prima por condición y calibre. En S53 Lapins pasa a ser el <strong>68%</strong> de los arribos.`;
+      else insight = `<strong>Rango premium (Lapins 3J ¥320+):</strong> Cotiza <strong>+2% sobre T25/26</strong> (¥320 vs ¥315). Desde mediados de enero baja la oferta hacia el Año Nuevo Chino (6 feb 2027).`;
+      document.getElementById('marketInsightText').innerHTML = insight;
+
+      const deliveredKgHa = (Number(state.yieldTonHa) || 0) * 1000;
+      const boxesHa = (deliveredKgHa * r.exportableRatio) / r.W;
+      const haGross = deliveredKgHa * r.returnPerDeliveredUsdKg, haNet = deliveredKgHa * r.fieldMarginUsdKg;
+      document.getElementById('fieldPerHaBadge').textContent = `Ret. kg entr.: ${fmtUsd(r.returnPerDeliveredUsdKg)}`;
+      document.getElementById('haGrossReturn').textContent = `${fmtUsd(haGross, 0)} USD/ha`;
+      document.getElementById('haGrossBoxes').textContent = `${Math.round(boxesHa).toLocaleString('es-CL')} cajas exp./ha`;
+      const hn = document.getElementById('haNetProfit'); hn.textContent = `${fmtUsd(haNet, 0)} USD/ha`; hn.style.color = haNet >= 0 ? 'var(--success)' : 'var(--error)';
+      document.getElementById('haNetProfitClp').textContent = `${fmtUsd((haNet * r.fxClp) / 1e6, 1)} MM CLP/ha`;
+
+      renderWaterfall(r); renderShareBar(r); renderMixTab(); renderLiqTable(r); renderSensitivity(); renderMarketContext();
+    }
+
+    function renderWaterfall(r) {
+      const steps = [
+        { label: 'Venta China', val: r.grossUsdKg, type: 'total' }, { label: 'Merma', val: -(r.shrinkCnyBox / r.fxCny) / r.W, type: 'neg' },
+        { label: 'IVA China', val: -(r.vatCnyBox / r.fxCny) / r.W, type: 'neg' }, { label: 'Com. mayor.', val: -(r.marketCommCnyBox / r.fxCny) / r.W, type: 'neg' },
+        { label: 'Gastos dest.', val: -(r.chinaHandlingCnyBox / r.fxCny) / r.W, type: 'neg' }, { label: 'Flete int.', val: -r.intlFreightUsdKg, type: 'neg' },
+        { label: 'Gastos Chile', val: -r.originExpUsdKg, type: 'neg' }, { label: 'FOB Chile', val: r.fobUsdKg, type: 'sub' },
+        { label: 'Com. export.', val: -r.exporterCommUsdKg, type: 'neg' }, { label: 'Packing/Mat.', val: -r.totalPackingUsdKg, type: 'neg' },
+        { label: 'Retorno', val: r.growerReturnUsdKg, type: 'end' }
+      ];
+      let run = 0;
+      const bars = steps.map(s => {
+        if (s.type === 'total') { run = s.val; return { ...s, start: 0, end: s.val }; }
+        if (s.type === 'sub' || s.type === 'end') return { ...s, start: 0, end: s.val };
+        const start = run, end = run + s.val; run = end; return { ...s, start, end };
+      });
+      let minY = Math.min(0, ...bars.flatMap(b => [b.start, b.end])), maxY = Math.max(1, ...bars.flatMap(b => [b.start, b.end]));
+      const span = maxY - minY; maxY += span * 0.14; if (minY < 0) minY -= span * 0.14;
+      const svgW = 840, svgH = 300, padL = 52, padR = 14, padT = 24, padB = 58, plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+      const yPos = v => padT + ((maxY - v) / (maxY - minY)) * plotH, zeroY = yPos(0), stepW = plotW / bars.length, barW = Math.min(46, stepW * 0.68);
+      let g = '';
+      for (let i = 0; i <= 5; i++) {
+        const val = minY + ((maxY - minY) * i) / 5, y = yPos(val);
+        g += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${Math.abs(val) < 0.01 ? '' : '3 3'}" stroke-width="0.9" opacity="0.55" /><text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${fmtUsd(val, 1)}</text>`;
+      }
+      g += `<line x1="${padL}" y1="${zeroY}" x2="${svgW - padR}" y2="${zeroY}" stroke="var(--muted-foreground)" stroke-width="1.2" opacity="0.85" />`;
+      let bSvg = '';
+      bars.forEach((b, i) => {
+        const cx = padL + i * stepW + stepW / 2, x = cx - barW / 2, topV = Math.max(b.start, b.end), botV = Math.min(b.start, b.end), y = yPos(topV), h = Math.max(2, yPos(botV) - y);
+        const fill = b.type === 'total' ? 'var(--chart-1)' : b.type === 'sub' ? 'var(--chart-2)' : b.type === 'end' ? (b.val >= 0 ? 'var(--success)' : 'var(--error)') : 'var(--error)';
+        if (i < bars.length - 1 && b.type !== 'end' && bars[i + 1].type === 'neg') bSvg += `<line x1="${x + barW}" y1="${yPos(b.end)}" x2="${padL + (i + 1) * stepW + stepW / 2 - barW / 2}" y2="${yPos(b.end)}" stroke="var(--muted-foreground)" stroke-dasharray="2 2" stroke-width="0.9" opacity="0.55" />`;
+        const dv = b.type === 'neg' ? fmtUsd(b.val, 2) : fmtUsd(b.end, 2), ty = b.val >= 0 || b.type === 'total' || (b.type === 'sub' && b.end >= 0) ? y - 5 : y + h + 14;
+        const tc = (b.type === 'end' && b.val >= 0) ? 'var(--success)' : (b.val < 0 && b.type === 'end') ? 'var(--error)' : 'var(--foreground)';
+        const ps = b.label.split(' ');
+        bSvg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="3" fill="${fill}" opacity="0.92"><title>${b.label}: ${fmtUsd(b.val, 2)}/kg</title></rect><text x="${cx}" y="${ty}" text-anchor="middle" font-size="12" font-weight="${b.type === 'end' || b.type === 'total' ? '700' : '500'}" fill="${tc}">${dv}</text><text x="${cx}" y="${svgH - padB + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)"><tspan x="${cx}" dy="0">${ps[0]}</tspan>${ps.length > 1 ? `<tspan x="${cx}" dy="14">${ps.slice(1).join(' ')}</tspan>` : ''}</text>`;
+      });
+      document.getElementById('waterfallChart').innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" style="min-width:680px;">${g}${bSvg}</svg>`;
+    }
+
+    function renderShareBar(r) {
+      const eff = Math.max(0.01, r.effectiveUsdKg);
+      document.getElementById('effectiveSaleLabel').textContent = `Venta efectiva: ${fmtUsd(r.effectiveUsdKg)}/kg (${fmtCny(r.effectiveSaleCnyBox, 0)}/caja)`;
+      const parts = [
+        { name: 'Costos China (IVA+Com+Dest)', val: (r.vatCnyBox + r.marketCommCnyBox + r.chinaHandlingCnyBox) / r.fxCny / r.W, color: 'var(--chart-4)' },
+        { name: 'Flete Int. + Gastos Chile', val: r.intlFreightUsdKg + r.originExpUsdKg, color: 'var(--chart-3)' },
+        { name: 'Comisión Exportadora', val: r.exporterCommUsdKg, color: 'var(--chart-5)' },
+        { name: 'Packing + Materiales + Otros', val: r.totalPackingUsdKg, color: 'var(--chart-2)' },
+        { name: 'Retorno Productor', val: Math.max(0, r.growerReturnUsdKg), color: 'var(--success)' }
+      ];
+      const tot = parts.reduce((s, p) => s + p.val, 0);
+      const bar = parts.map(p => { const w = tot > 0 ? (p.val / tot) * 100 : 0; return w >= 0.5 ? `<div style="width:${w.toFixed(2)}%;background:${p.color};height:100%;"></div>` : ''; }).join('');
+      const leg = parts.map(p => `<div class="legend-item"><span style="display:flex;align-items:center;gap:6px;"><span class="legend-dot" style="background:${p.color};"></span><span class="muted">${p.name}</span></span><span class="mono">${fmtUsd(p.val)} <span class="muted">(${fmtPct((p.val / eff) * 100, 0)})</span></span></div>`).join('');
+      const alert = r.growerReturnUsdKg < 0 ? `<div class="alert-err">Los costos totales superan el ingreso efectivo en <strong>${fmtUsd(Math.abs(r.growerReturnUsdKg))}/kg</strong> (${fmtClp(Math.abs(r.growerReturnClpKg))} CLP/kg de pérdida por kg exportado).</div>` : '';
+      document.getElementById('shareBarContainer').innerHTML = `<div class="share-bar">${bar}</div><div class="legend-grid">${leg}</div>${alert}`;
+    }
+
+    function renderMixTab() {
+      document.getElementById('mixPresetLabel').textContent = state.mixPresetName || '';
+      let sumShare = 0, wCny = 0, wFob = 0, wRet = 0; const cd = [];
+      document.getElementById('mixTableBody').innerHTML = state.calibers.map((c, idx) => {
+        const res = compute({ priceCnyBox: c.priceCny }), w = (Number(c.share) || 0) / 100;
+        sumShare += Number(c.share) || 0; wCny += c.priceCny * w; wFob += res.fobUsdKg * w; wRet += res.growerReturnUsdKg * w;
+        cd.push({ code: c.code, ret: res.growerReturnUsdKg, share: c.share });
+        const vc = (c.vsPrev || '').startsWith('+') ? 'var(--success)' : (c.vsPrev || '').startsWith('−') ? 'var(--error)' : 'var(--muted-foreground)';
+        return `<tr><td><div class="font-medium">${c.code}</div><div class="text-xs muted">${c.diam}</div></td>
+          <td class="r"><input type="number" data-mix-idx="${idx}" data-mix-field="share" value="${c.share}" min="0" max="100" step="1" class="mix-input w-sm" /></td>
+          <td class="r"><input type="number" data-mix-idx="${idx}" data-mix-field="priceCny" value="${c.priceCny}" min="20" max="1500" step="5" class="mix-input w-num" /></td>
+          <td class="c text-xs font-medium tabular" style="color:${vc}">${c.vsPrev || '—'}</td>
+          <td class="r mono">${fmtUsd(res.fobUsdKg)}</td>
+          <td class="r mono font-semibold" style="color:${res.growerReturnUsdKg >= 0 ? 'var(--success)' : 'var(--error)'}">${fmtUsd(res.growerReturnUsdKg)}</td>
+          <td class="r mono">${fmtClp(res.growerReturnClpKg)}</td></tr>`;
+      }).join('');
+      const norm = sumShare > 0 ? 100 / sumShare : 1, avgC = wCny * norm, avgF = wFob * norm, avgR = wRet * norm;
+      const sb = document.getElementById('mixShareTotalBadge');
+      sb.textContent = `Total: ${sumShare}%`; sb.style.borderColor = sumShare === 100 ? 'var(--success)' : 'var(--warning)'; sb.style.color = sumShare === 100 ? 'var(--success)' : 'var(--warning)';
+      document.getElementById('mixFootShare').textContent = `${sumShare}%`; document.getElementById('mixFootCny').textContent = fmtCny(avgC, 0); document.getElementById('mixFootFob').textContent = fmtUsd(avgF);
+      const fr = document.getElementById('mixFootRetUsd'); fr.textContent = fmtUsd(avgR); fr.style.color = avgR >= 0 ? 'var(--success)' : 'var(--error)';
+      document.getElementById('mixFootRetClp').textContent = fmtClp(avgR * state.fxUsdClp); state._lastWeightedCny = Math.round(avgC);
+      document.querySelectorAll('.mix-input').forEach(el => el.addEventListener('change', e => { state.calibers[Number(e.target.dataset.mixIdx)][e.target.dataset.mixField] = Number(e.target.value) || 0; renderMixTab(); }));
+
+      const minV = Math.min(0, ...cd.map(d => d.ret)), maxV = Math.max(1, ...cd.map(d => d.ret));
+      const padT = 24, padB = 34, padL = 52, padR = 20, svgW = 680, svgH = 220, plotH = svgH - padT - padB, plotW = svgW - padL - padR;
+      const hi = maxV + (maxV - minV) * 0.12, lo = hi - (maxV - minV) * 1.24, yPos = v => padT + ((hi - v) / (hi - lo)) * plotH, zeroY = yPos(0), stepW = plotW / cd.length, bw = Math.min(68, stepW * 0.56);
+      let svg = `<line x1="${padL}" y1="${zeroY}" x2="${svgW - padR}" y2="${zeroY}" stroke="var(--muted-foreground)" stroke-width="1.2" /><text x="${padL - 8}" y="${zeroY + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">$0,0</text><text x="${padL - 8}" y="${yPos(maxV) + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${fmtUsd(maxV, 1)}</text>`;
+      cd.forEach((d, i) => {
+        const cx = padL + i * stepW + stepW / 2, x = cx - bw / 2, y = d.ret >= 0 ? yPos(d.ret) : zeroY, h = Math.max(2, Math.abs(yPos(d.ret) - zeroY));
+        const col = d.ret >= state.farmCostUsdKg ? 'var(--success)' : d.ret >= 0 ? 'var(--warning)' : 'var(--error)';
+        svg += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${col}" opacity="0.9" /><text x="${cx}" y="${d.ret >= 0 ? y - 6 : y + h + 14}" text-anchor="middle" font-size="12" font-weight="600" fill="${col}">${fmtUsd(d.ret)}</text><text x="${cx}" y="${svgH - 12}" text-anchor="middle" font-size="12" fill="var(--foreground)">${d.code} <tspan fill="var(--muted-foreground)">(${d.share}%)</tspan></text>`;
+      });
+      document.getElementById('mixBarChart').innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" style="min-width:520px;">${svg}</svg>`;
+    }
+
+    function getLiquidationRows(r) {
+      const gb = r.grossUsdKg * r.W, pct = u => gb > 0 ? (u / gb) * 100 : 0;
+      const mk = (l, c, u, s = 'normal') => ({ label: l, cnyBox: c, usdBox: u, usdKg: u / r.W, clpKg: (u / r.W) * r.fxClp, pct: pct(u), style: s });
+      return [
+        mk(`Precio Venta Bruto China (caja ${r.W} kg)`, r.priceCnyBox, gb, 'bold'),
+        mk(`(−) Merma / Descuento condición (${state.shrinkPct}%)`, -r.shrinkCnyBox, -(r.shrinkCnyBox / r.fxCny)),
+        mk('(=) Venta Efectiva en Destino', r.effectiveSaleCnyBox, r.effectiveSaleCnyBox / r.fxCny, 'sub'),
+        mk(`(−) IVA Importación China (${state.vatPct}% incl.)`, -r.vatCnyBox, -(r.vatCnyBox / r.fxCny)),
+        mk(`(−) Comisión Mayorista / Mercado (${state.marketCommPct}%)`, -r.marketCommCnyBox, -(r.marketCommCnyBox / r.fxCny)),
+        mk('(−) Internación, Aduana, THC, Frío y Local', -r.chinaHandlingCnyBox, -(r.chinaHandlingCnyBox / r.fxCny)),
+        mk('(−) Arancel TLC Chile–China (0%)', 0, 0),
+        mk('(=) Retorno CIF / CFR China', r.netChinaCnyBox, r.cifUsdBox, 'sub'),
+        mk(`(−) Flete Internacional (${state.shippingMode === 'sea' ? 'Marítimo' : 'Aéreo'}) + Seguro`, -(r.intlFreightUsdKg * r.W * r.fxCny), -(r.intlFreightUsdKg * r.W)),
+        mk('(−) Gastos Embarque y Puerto Chile (THC, SAG, Aduana)', -(r.originExpUsdKg * r.W * r.fxCny), -(r.originExpUsdKg * r.W)),
+        mk('(=) Valor FOB Chile', r.fobUsdKg * r.W * r.fxCny, r.fobUsdKg * r.W, 'sub'),
+        mk(`(−) Comisión Exportadora (${state.exporterCommPct}% s/FOB)`, -(r.exporterCommUsdKg * r.W * r.fxCny), -(r.exporterCommUsdKg * r.W)),
+        mk('(−) Proceso Packing, Selección Óptica y Frío', -(r.packingUsdKg * r.W * r.fxCny), -(r.packingUsdKg * r.W)),
+        mk('(−) Materiales (Caja, Bolsa MAP, Etiquetas)', -(r.materialsUsdKg * r.W * r.fxCny), -(r.materialsUsdKg * r.W)),
+        mk('(−) Otros Gastos Chile (Flete huerto, QC, Royalty)', -(r.otherChileUsdKg * r.W * r.fxCny), -(r.otherChileUsdKg * r.W)),
+        mk('(=) Retorno Neto Productor (kg exportado)', r.growerReturnUsdBox * r.fxCny, r.growerReturnUsdBox, 'final')
+      ];
+    }
+
+    function renderLiqTable(r) {
+      document.getElementById('liqSubtitle').textContent = `Formato ${r.W} kg · ${state.shippingMode === 'sea' ? 'Marítimo' : 'Aéreo'} · USD/CNY ${r.fxCny.toLocaleString('es-CL')} · USD/CLP ${r.fxClp.toLocaleString('es-CL')} · Ref. curva ind.: ${fmtUsd(r.refReturn)}/kg`;
+      document.getElementById('liqTableBody').innerHTML = getLiquidationRows(r).map(row => {
+        const cls = row.style === 'final' ? 'row-final' : row.style === 'sub' ? 'row-sub' : row.style === 'bold' ? 'row-bold' : '';
+        const col = row.style === 'final' ? (row.usdKg >= 0 ? 'var(--success)' : 'var(--error)') : row.usdBox < 0 ? 'var(--muted-foreground)' : 'var(--foreground)';
+        return `<tr class="${cls}"><td>${row.label}</td><td class="r mono" style="color:${col}">${fmtCny(row.cnyBox, 1)}</td><td class="r mono" style="color:${col}">${fmtUsd(row.usdBox)}</td><td class="r mono" style="color:${col}">${fmtUsd(row.usdKg)}</td><td class="r mono" style="color:${col}">${fmtClp(row.clpKg)}</td><td class="r mono muted">${fmtPct(row.pct, 1)}</td></tr>`;
+      }).join('');
+    }
+
+    function renderSensitivity() {
+      const bp = state.priceCnyBox, ps = state.boxWeight === 5 ? 35 : 20, prices = [-3, -2, -1, 0, 1, 2, 3].map(k => Math.max(40, Math.round((bp + k * ps) / 5) * 5));
+      let cl = '', cols = [];
+      if (state.sensMode === 'freight') { cl = 'Flete (USD/kg)'; const fs = state.shippingMode === 'sea' ? 0.25 : 0.60; cols = [-2, -1, 0, 1, 2].map(k => ({ label: fmtUsd(Math.max(0.2, +(state.intlFreightUsdKg + k * fs).toFixed(2))), override: { intlFreightUsdKg: Math.max(0.2, +(state.intlFreightUsdKg + k * fs).toFixed(2)) }, isBase: k === 0 })); }
+      else if (state.sensMode === 'fx') { cl = 'USD / CNY'; cols = [-0.4, -0.2, 0, 0.2, 0.4].map(d => ({ label: (state.fxUsdCny + d).toFixed(2).replace('.', ','), override: { fxUsdCny: +(state.fxUsdCny + d).toFixed(2) }, isBase: d === 0 })); }
+      else { cl = 'Merma (%)'; cols = [0, 3, 8, 15, 25].map(m => ({ label: `${m}%`, override: { shrinkPct: m }, isBase: Math.abs(m - state.shrinkPct) < 0.6 })); }
+      let html = `<thead><tr><th>Precio ¥ \\ ${cl}</th>${cols.map(c => `<th class="c" style="${c.isBase ? 'color:var(--primary);font-weight:700;' : ''}">${c.label}</th>`).join('')}</tr></thead><tbody>`;
+      prices.forEach(pr => {
+        const ibr = pr === Math.round(bp / 5) * 5 || pr === bp;
+        html += `<tr><td class="mono" style="${ibr ? 'font-weight:700;color:var(--primary);' : 'font-weight:500;'}">${fmtCny(pr, 0)}</td>`;
+        cols.forEach(c => {
+          const val = compute({ priceCnyBox: pr, ...c.override }).growerReturnUsdKg;
+          let bg = 'color-mix(in srgb,var(--success) 20%,transparent)', tc = 'var(--foreground)';
+          if (val < 0) { bg = 'color-mix(in srgb,var(--error) 24%,transparent)'; tc = 'var(--error)'; }
+          else if (val < state.farmCostUsdKg / Math.max(0.1, state.exportablePct / 100)) bg = 'color-mix(in srgb,var(--warning) 20%,transparent)';
+          html += `<td class="c mono font-semibold" style="background:${bg};color:${tc};${ibr && c.isBase ? 'outline:2px solid var(--primary);outline-offset:-2px;' : ''}">${fmtUsd(val)}</td>`;
+        });
+        html += '</tr>';
+      });
+      document.getElementById('sensTable').innerHTML = html + '</tbody>';
+    }
+
+    function renderMarketContext() {
+      const weeks = [
+        { w: 'S49', fcl: 398, p26: 310, p25: 370, eta: false },
+        { w: 'S50', fcl: 993, p26: 320, p25: 320, eta: false },
+        { w: 'S51', fcl: 4128, p26: 230, p25: 280, eta: false },
+        { w: 'S52*', fcl: 1949, p26: 180, p25: 270, eta: true },
+        { w: 'S53 (ETA)', fcl: 5246, p26: null, p25: null, eta: true },
+        { w: 'S1 (ETA)', fcl: 3298, p26: null, p25: null, eta: true }
+      ];
+      const svgW = 760, svgH = 260, padL = 52, padR = 52, padT = 22, padB = 42, plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+      const maxFcl = 6000, maxRmb = 420, stepW = plotW / weeks.length, barW = Math.min(54, stepW * 0.52);
+      const yFcl = v => padT + ((maxFcl - v) / maxFcl) * plotH, yRmb = v => padT + ((maxRmb - v) / maxRmb) * plotH;
+      let svg = '';
+      for (let i = 0; i <= 4; i++) {
+        const f = (maxFcl * i) / 4, rmb = (maxRmb * i) / 4, y = yFcl(f);
+        svg += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="0.8" opacity="0.5" /><text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${(f / 1000).toFixed(1)}k</text><text x="${svgW - padR + 8}" y="${y + 4}" text-anchor="start" font-size="12" fill="var(--muted-foreground)">¥${Math.round(rmb)}</text>`;
+      }
+      weeks.forEach((d, i) => {
+        const cx = padL + i * stepW + stepW / 2, x = cx - barW / 2, y = yFcl(d.fcl), h = plotH + padT - y;
+        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="var(--chart-2)" opacity="${d.eta ? '0.45' : '0.82'}" ${d.eta ? 'stroke="var(--chart-2)" stroke-dasharray="4 2"' : ''} /><text x="${cx}" y="${Math.max(padT + 12, y - 5)}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${d.fcl.toLocaleString('es-CL')}</text><text x="${cx}" y="${svgH - 16}" text-anchor="middle" font-size="12" fill="var(--foreground)">${d.w}</text>`;
+      });
+      const pts25 = weeks.map((d, i) => d.p25 !== null ? `${padL + i * stepW + stepW / 2},${yRmb(d.p25)}` : null).filter(Boolean).join(' ');
+      const pts26 = weeks.map((d, i) => d.p26 !== null ? `${padL + i * stepW + stepW / 2},${yRmb(d.p26)}` : null).filter(Boolean).join(' ');
+      svg += `<polyline points="${pts25}" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-dasharray="5 4" /><polyline points="${pts26}" fill="none" stroke="var(--chart-1)" stroke-width="3" />`;
+      weeks.forEach((d, i) => {
+        const cx = padL + i * stepW + stepW / 2;
+        if (d.p25 !== null) svg += `<circle cx="${cx}" cy="${yRmb(d.p25)}" r="3.5" fill="var(--muted-foreground)" />`;
+        if (d.p26 !== null) svg += `<circle cx="${cx}" cy="${yRmb(d.p26)}" r="5" fill="var(--chart-1)" stroke="var(--card)" stroke-width="1.5" /><text x="${cx}" y="${yRmb(d.p26) + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-1)">¥${d.p26}</text>`;
+      });
+      document.getElementById('mktCombinedChart').innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" style="min-width:600px;">${svg}</svg>`;
+
+      const mk = (m, it) => `<button type="button" data-ref-mode="${m}" data-ref-rmb="${it.rmb}" class="ref-chip"><span class="muted">¥${it.rmb}</span><span class="mono font-bold" style="color:${it.ret >= 0 ? 'var(--success)' : 'var(--error)'}">${fmtUsd(it.ret)}</span></button>`;
+      document.getElementById('refSeaGrid').innerHTML = REF_CURVE_SEA.map(x => mk('sea', x)).join('');
+      document.getElementById('refAirGrid').innerHTML = REF_CURVE_AIR.map(x => mk('air', x)).join('');
+      document.querySelectorAll('.ref-chip').forEach(btn => btn.addEventListener('click', () => {
+        const m = btn.dataset.refMode; state.boxWeight = 5.0; state.shippingMode = m; state.priceCnyBox = Number(btn.dataset.refRmb);
+        state.intlFreightUsdKg = m === 'sea' ? 1.04 : 6.70; state.chinaHandlingCnyBox = m === 'sea' ? 20 : 22; state.shrinkPct = m === 'sea' ? 3.0 : 0.0;
+        state.packingUsdKg = 0.46; state.materialsUsdKg = 0.31; state.otherChileUsdKg = 0.12; switchTab('sim'); renderAll();
+      }));
+    }
+
+    function bindPair(rId, nId, key) {
+      const rEl = document.getElementById(rId), nEl = document.getElementById(nId);
+      rEl.addEventListener('input', () => { state[key] = Number(rEl.value); nEl.value = rEl.value; renderAll(); });
+      nEl.addEventListener('input', () => { const v = Number(nEl.value); if (!Number.isNaN(v)) { state[key] = v; rEl.value = v; renderAll(); } });
+    }
+    function bindNum(id, key) { document.getElementById(id).addEventListener('input', e => { const v = Number(e.target.value); if (!Number.isNaN(v)) { state[key] = v; renderAll(); } }); }
+    bindPair('priceCnyBox', 'priceCnyBoxNum', 'priceCnyBox');
+    bindPair('shrinkPct', 'shrinkPctNum', 'shrinkPct');
+    bindPair('intlFreightUsdKg', 'intlFreightUsdKgNum', 'intlFreightUsdKg');
+    ['fxUsdCny', 'fxUsdClp', 'vatPct', 'marketCommPct', 'chinaHandlingCnyBox', 'originExpUsdKg', 'exporterCommPct', 'packingUsdKg', 'materialsUsdKg', 'otherChileUsdKg', 'exportablePct', 'domesticPriceClpKg', 'farmCostUsdKg', 'yieldTonHa'].forEach(k => bindNum(k, k));
+
+    document.getElementById('btnFmt5').addEventListener('click', () => { if (state.boxWeight === 5) return; state.boxWeight = 5; state.priceCnyBox = Math.round(state.priceCnyBox * 1.9); state.chinaHandlingCnyBox = state.shippingMode === 'sea' ? 20 : 22; state.packingUsdKg = 0.46; state.materialsUsdKg = 0.31; state.calibers = state.calibers.map(c => ({ ...c, priceCny: Math.round(c.priceCny * 1.9) })); renderAll(); });
+    document.getElementById('btnFmt25').addEventListener('click', () => { if (state.boxWeight === 2.5) return; state.boxWeight = 2.5; state.priceCnyBox = Math.round(state.priceCnyBox / 1.9); state.chinaHandlingCnyBox = 12; state.packingUsdKg = 0.62; state.materialsUsdKg = 0.48; state.calibers = state.calibers.map(c => ({ ...c, priceCny: Math.round(c.priceCny / 1.9) })); renderAll(); });
+    document.getElementById('btnShipSea').addEventListener('click', () => { state.shippingMode = 'sea'; state.intlFreightUsdKg = 1.04; state.chinaHandlingCnyBox = state.boxWeight === 5 ? 20 : 12; state.shrinkPct = 3.0; renderAll(); });
+    document.getElementById('btnShipAir').addEventListener('click', () => { state.shippingMode = 'air'; state.intlFreightUsdKg = 6.70; state.chinaHandlingCnyBox = state.boxWeight === 5 ? 22 : 14; state.shrinkPct = 0.0; renderAll(); });
+
+    document.getElementById('btnCalibrateRef').addEventListener('click', () => {
+      state.fxUsdCny = 6.70; state.vatPct = 9.0; state.marketCommPct = 8.0; state.exporterCommPct = 8.0;
+      state.originExpUsdKg = 0.25; state.packingUsdKg = 0.46; state.materialsUsdKg = 0.31; state.otherChileUsdKg = 0.12;
+      state.intlFreightUsdKg = state.shippingMode === 'sea' ? 1.04 : 6.70;
+      state.chinaHandlingCnyBox = state.shippingMode === 'sea' ? (state.boxWeight === 5 ? 20 : 12) : (state.boxWeight === 5 ? 22 : 14);
+      state.shrinkPct = state.shippingMode === 'sea' ? 3.0 : 0.0;
+      renderAll(); showToast('Calibrado a curva de referencia');
+    });
+
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset]; if (!p) return;
+      state = { ...state, ...p, packingUsdKg: 0.46, materialsUsdKg: 0.31, otherChileUsdKg: 0.12, originExpUsdKg: 0.25 }; renderAll();
+    }));
+    document.querySelectorAll('.mix-preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      const mp = MIX_PRESETS[btn.dataset.mixPreset]; if (!mp) return;
+      const f = state.boxWeight === 5 ? 1 : 1 / 1.9;
+      state.mixPresetName = mp.name; state.calibers = mp.calibers.map(c => ({ ...c, priceCny: Math.round(c.priceCny * f) })); renderMixTab();
+    }));
+
+    function switchTab(t) {
+      state.activeTab = t;
+      ['sim', 'mix', 'liq', 'mkt'].forEach(id => document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== t));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('btnApplyMix').addEventListener('click', () => { if (state._lastWeightedCny > 0) { state.priceCnyBox = state._lastWeightedCny; switchTab('sim'); renderAll(); } });
+    document.getElementById('btnSensFreight').addEventListener('click', () => { state.sensMode = 'freight'; renderAll(); });
+    document.getElementById('btnSensFx').addEventListener('click', () => { state.sensMode = 'fx'; renderAll(); });
+    document.getElementById('btnSensShrink').addEventListener('click', () => { state.sensMode = 'shrink'; renderAll(); });
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const pd = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', cur ? (cur === 'dark' ? 'light' : 'dark') : (pd ? 'light' : 'dark'));
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state = deepClone(DEFAULT_STATE); history.replaceState(null, '', location.pathname + location.search); switchTab(state.activeTab); renderAll(); showToast('Valores restablecidos');
+    });
+    document.getElementById('btnCopySummary').addEventListener('click', () => {
+      const r = compute();
+      copyText([
+        `Simulación Retorno Productor — Cerezas Chile → China (Ref. Mercado S51 T26/27)`,
+        `Formato: Caja ${r.W.toLocaleString('es-CL')} kg · Vía: ${state.shippingMode === 'sea' ? 'Marítimo' : 'Aéreo'}`,
+        `TC: USD/CNY ${r.fxCny.toLocaleString('es-CL')} · USD/CLP ${r.fxClp.toLocaleString('es-CL')}`,
+        `────────────────────`,
+        `Precio bruto China: ${fmtCny(r.priceCnyBox, 0)}/caja (${fmtUsd(r.grossUsdKg)}/kg)`,
+        `Merma: ${fmtPct(state.shrinkPct, 1)} · IVA: ${fmtPct(state.vatPct, 1)} · Com. mayorista: ${fmtPct(state.marketCommPct, 1)}`,
+        `Flete int.: ${fmtUsd(r.intlFreightUsdKg)}/kg · Gastos Chile: ${fmtUsd(r.originExpUsdKg)}/kg`,
+        `Com. exportadora: ${fmtPct(state.exporterCommPct, 1)} s/FOB · Packing/Mat./Otros: ${fmtUsd(r.totalPackingUsdKg)}/kg`,
+        `────────────────────`,
+        `FOB implícito: ${fmtUsd(r.fobUsdKg)}/kg`,
+        `Retorno Productor: ${fmtUsd(r.growerReturnUsdKg)}/kg (${fmtClp(r.growerReturnClpKg)} CLP/kg | ${fmtUsd(r.growerReturnUsdBox)}/caja)`,
+        `Ref. Curva Ind.: ${fmtUsd(r.refReturn)}/kg`,
+        `Equilibrio packing: ${r.breakEvenPackingCny !== null ? fmtCny(r.breakEvenPackingCny, 0) + '/caja' : 'N/A'}`,
+        `Margen huerto (${state.exportablePct}% exp., costo ${fmtUsd(state.farmCostUsdKg)}/kg): ${fmtUsd(r.fieldMarginUsdKg)}/kg entr.`
+      ].join('\n'), 'Resumen copiado (listo para WhatsApp o correo)');
+    });
+    document.getElementById('btnCopyLink').addEventListener('click', () => {
+      const encoded = btoa(encodeURIComponent(JSON.stringify(state)));
+      const url = location.href.split('#')[0] + '#s=' + encoded;
+      history.replaceState(null, '', '#s=' + encoded);
+      copyText(url, 'Enlace con escenario copiado');
+    });
+    document.getElementById('btnPrintPdf').addEventListener('click', () => window.print());
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const r = compute(), rows = getLiquidationRows(r);
+      const lines = ['Concepto,CNY/caja,USD/caja,USD/kg,CLP/kg,% Venta', ...rows.map(row => [`"${row.label.replace(/"/g, '""')}"`, row.cnyBox.toFixed(2), row.usdBox.toFixed(2), row.usdKg.toFixed(3), row.clpKg.toFixed(0), row.pct.toFixed(1)].join(','))];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `liquidacion_cerezas_china_${r.W}kg_${Math.round(r.priceCnyBox)}CNY.csv`; a.click(); URL.revokeObjectURL(url);
+    });
+
+    switchTab(state.activeTab);
+    renderAll();
+  </script>
+</body>
+</html>
